@@ -1,10 +1,10 @@
 # Wildfire Survival ML — Competition Notes & Methodology
 
-> **Status:** Active competition participant. As of May 2026, this work is currently ranked **#9 on the public leaderboard** (score 0.98931) for the [WiDS Global Datathon 2026](https://www.kaggle.com/competitions/WiDSWorldWide_GlobalDathon26/leaderboard) wildfire survival prediction challenge. Detailed methodology notes will be published here after final standings are announced.
+> **Status:** At competition close, this work ranked **#9 on the public leaderboard** for the [WiDS Global Datathon 2026](https://www.kaggle.com/competitions/WiDSWorldWide_GlobalDathon26/leaderboard) wildfire survival prediction challenge. Final standings may change after private leaderboard evaluation; detailed methodology notes will be published after official results are announced.
 
 ## Why this exists
 
-I'm building [**Tenax AI**](https://tenaxai.com) — applied ML for wildfire risk analysis. The WiDS 2026 challenge is, in essence, a productized version of one of our core engineering problems: predicting how quickly a wildfire will reach a community given limited early-stage observations.
+I'm building [**Tenax AI**](https://tenaxai.com) — applied ML for wildfire risk analysis. The WiDS 2026 challenge closely mirrors one class of problems we care about: estimating how quickly wildfire activity may affect communities or infrastructure given limited early-stage observations.
 
 I've been participating in this competition because:
 
@@ -42,13 +42,13 @@ A more detailed methodology writeup — including reproducible baseline code, a 
 
 ## Why this matters for Tenax AI
 
-Wildfire risk is fundamentally an early-warning problem. The difference between a 24h and 48h prediction shapes evacuation decisions, resource allocation, and insurance pricing. Methods that work at N=221 with right-censored data are exactly the methods that scale to real-world problems where labeled outcomes are rare and the cost of miscalibration is high.
+Wildfire risk is fundamentally an early-warning problem. The difference between a 24h and 48h prediction shapes evacuation decisions, resource allocation, and insurance pricing. Methods robust enough to be useful at N≈221 with right-censored data are the same kinds of methods needed for real-world problems where labeled outcomes are rare and the cost of miscalibration is high.
 
 Competing here keeps our work grounded in measurable rigor — and the techniques and negative results we encounter feed directly back into how we build at Tenax AI.
 
 ## Repository status
 
-This is a placeholder. The full methodology repo will go live after WiDS final standings are announced (May 2026), with:
+This is a placeholder. The full methodology repo will go live after [WiDS](https://www.widsworldwide.org/) official final standings are public, with:
 
 - A reproducible lightweight baseline notebook
 - Documentation on metric decomposition, data structure observations, and external data exploration
