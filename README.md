@@ -4,7 +4,7 @@
 
 ## Why I worked on this
 
-I'm building [**Tenax AI**](https://tenaxai.com), where we work on applied ML for wildfire risk analysis. The WiDS 2026 challenge was close enough to the problems I care about in the real world that I did not want to treat it as just another Kaggle competition.
+I'm building [**Tenax ai**](https://tenaxai.com), where we work on applied ML for wildfire risk analysis. The WiDS 2026 challenge was close enough to the problems I care about in the real world that I did not want to treat it as just another Kaggle competition.
 
 The task was simple to describe and hard to solve: given limited early information about a wildfire, estimate the probability that it reaches a community over several time horizons. That is very close to the kind of question wildfire-risk teams, emergency planners, insurers, and infrastructure operators need to answer under uncertainty.
 
@@ -65,9 +65,9 @@ These are the lessons I am comfortable sharing before final standings are public
 
 6. **Small structured datasets reward humility.** The most important signal was not always in the fanciest model. Often it came from understanding what the data structure and evaluation metric were really asking for.
 
-## Why this matters for Tenax AI
+## Why this matters for Tenax ai
 
-At Tenax AI, the practical problem is not just "predict wildfire risk." It is to turn incomplete, noisy, and time-sensitive signals into decisions that people can trust. That means the modeling work has to stay close to the operational question: what can someone do with this forecast, and how much confidence should they place in it?
+At Tenax ai, the practical problem is not just "predict wildfire risk." It is to turn incomplete, noisy, and time-sensitive signals into decisions that people can trust. That means the modeling work has to stay close to the operational question: what can someone do with this forecast, and how much confidence should they place in it?
 
 Competitions like this are useful because they compress that challenge into a measurable benchmark. They force discipline: no hand-waving, no vague accuracy claims, no untested assumptions. Either the model ranks and calibrates well under the metric, or it does not.
 
@@ -98,7 +98,7 @@ After results are final, I plan to add:
 
 ## Contact
 
-I'm building [Tenax AI](https://tenaxai.com). If you work on wildfire risk, geospatial ML, insurance exposure, emergency response, or climate risk infrastructure, I would be glad to compare notes.
+I'm building [Tenax ai](https://tenaxai.com). If you work on wildfire risk, geospatial ML, insurance exposure, emergency response, or climate risk infrastructure, I would be glad to compare notes.
 
 ---
 
