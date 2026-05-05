@@ -1,63 +1,104 @@
-# Wildfire Survival ML — Competition Notes & Methodology
+# Wildfire Survival ML Notes
 
-> **Status:** At competition close, this work ranked **#9 on the public leaderboard** for the [WiDS Global Datathon 2026](https://www.kaggle.com/competitions/WiDSWorldWide_GlobalDathon26/leaderboard) wildfire survival prediction challenge. Final standings may change after private leaderboard evaluation; detailed methodology notes will be published after official results are announced.
+> **Status:** At competition close, this work ranked **#9 on the public leaderboard** for the [WiDS Global Datathon 2026](https://www.kaggle.com/competitions/WiDSWorldWide_GlobalDathon26/leaderboard) wildfire survival prediction challenge. Final standings may change after private leaderboard evaluation. I will publish fuller methodology notes after the official results are public.
 
-## Why this exists
+## Why I worked on this
 
-I'm building [**Tenax AI**](https://tenaxai.com) — applied ML for wildfire risk analysis. The WiDS 2026 challenge closely mirrors one class of problems we care about: estimating how quickly wildfire activity may affect communities or infrastructure given limited early-stage observations.
+I'm building [**Tenax AI**](https://tenaxai.com), where we work on applied ML for wildfire risk analysis. The WiDS 2026 challenge was close enough to the problems I care about in the real world that I did not want to treat it as just another Kaggle competition.
 
-I've been participating in this competition because:
+The task was simple to describe and hard to solve: given limited early information about a wildfire, estimate the probability that it reaches a community over several time horizons. That is very close to the kind of question wildfire-risk teams, emergency planners, insurers, and infrastructure operators need to answer under uncertainty.
 
-- **It keeps our methods honest.** Public leaderboards force a clean evaluation discipline that internal benchmarks often lack.
-- **It exposes us to the frontier.** Top participants push techniques we wouldn't otherwise see in production literature.
-- **It's a forcing function for rigor.** Tiny labeled datasets (N≈220 here, similar to many real-world risk problems) reward careful methodology over algorithmic complexity.
+I participated because it forced me to test my modeling instincts in a public, measurable setting. In a startup, it is easy to convince yourself that an internal benchmark is good enough. A public leaderboard is less forgiving. It also gave me a compact sandbox for questions that come up constantly in wildfire risk work: how to reason with tiny datasets, how to evaluate time-to-event predictions, how to handle censored outcomes, and how to keep probability estimates calibrated when the stakes are operational rather than academic.
 
-## What the problem is (high level)
+## The problem, in plain English
 
-The WiDS 2026 challenge asks competitors to predict, for each wildfire event, the probability that the fire reaches an evacuation-zone centroid within multiple time horizons (12h, 24h, 48h, 72h). The evaluation metric combines:
+The competition is a survival prediction problem. For each wildfire event, models estimate whether the fire reaches an evacuation-zone centroid within multiple time windows: 12h, 24h, 48h, and 72h.
 
-- **C-index** — does the model's risk ranking match the true time-to-event ordering?
-- **Weighted Brier Score** — are the probability estimates well-calibrated at each horizon?
-- **Right-censoring** — handled via IPCW (inverse probability of censoring weights)
+The score combines three ideas:
 
-This is a survival analysis problem with strict early-warning constraints — the same shape as many real-world catastrophe modeling tasks.
+- **Ranking:** does the model order high-risk fires ahead of lower-risk fires?
+- **Calibration:** when the model says a fire has a 70% chance of reaching a community by a given horizon, is that probability meaningful?
+- **Censoring:** how do we score events where the outcome is only partially observed?
 
-## Why it's hard
+That combination matters in real deployment. A wildfire model is not useful only because it ranks threats correctly. It also has to express uncertainty well enough to support decisions about alerts, resource allocation, portfolio exposure, and response timing.
 
-- **Tiny dataset.** ~221 training events. Most modern ML techniques overfit before they help.
-- **Heterogeneous fire behavior.** Spread rates depend on terrain, fuel, weather, and ignition geometry — none of which are perfectly captured by the available features.
-- **Censored observations.** Many fires don't reach a community within the observation window — naive labeling produces severe bias.
-- **Asymmetric error costs.** The metric heavily weights well-calibrated probabilities at intermediate horizons (24h, 48h), which is exactly the regime where most operational decisions are made.
+## What made it hard
 
-## What I'm exploring
+The dataset was small: roughly a few hundred labeled training events. That changes the modeling game completely. On a dataset this small, it is easy to make a model more complicated and less useful at the same time.
 
-A few directions I've found productive (without going into specifics that affect ongoing competition strategy):
+A few challenges stood out:
 
-- Gradient boosted survival analysis (GBSA) as a backbone, with cross-validated bagging
-- IPCW-weighted gradient boosting for horizon-specific calibration
-- Honest evaluation under GroupKFold to detect identity-leakage in features
-- Negative-results discipline: documenting what doesn't work, on tiny datasets especially
+- **Small-data overfitting.** Many standard ML upgrades looked promising locally but failed to generalize.
+- **Censored labels.** Some events do not cleanly say "hit" or "did not hit" within the observation window, so naive classification framing can be misleading.
+- **Geospatial structure.** Fire identity, distance, terrain, and context interact in ways that are easy to leak into validation if folds are not designed carefully.
+- **Metric tension.** Good ranking and good probability calibration are related, but not identical. Improving one can hurt the other.
+- **Operational time horizons.** Intermediate horizons matter a lot. In the real world, the difference between a 24h and 48h forecast can change what action is possible.
 
-A more detailed methodology writeup — including reproducible baseline code, a survey of techniques that didn't work, and lessons from working with small survival datasets — will be released here after WiDS announces final standings.
+## What I explored
+
+I am intentionally not publishing the final competition strategy yet, but these are the broad areas I worked through:
+
+- Gradient boosted survival models as a time-to-event backbone
+- IPCW-weighted objectives for censored data
+- Horizon-specific calibration models
+- Grouped validation to detect identity leakage
+- Geospatial and incident-context feature experiments
+- External wildfire data matching at a high level
+- Post-processing for monotonic time-horizon probabilities
+- A long negative-results log of methods that looked reasonable but did not help
+
+The negative results were as useful as the positive ones. I spent a lot of time trying ideas that are normally attractive -- more model families, more external features, more blending, more calibration layers -- and repeatedly found that they became liabilities when the sample size was this small. That was frustrating, but useful. It forced the work back toward measurement, validation, and problem structure.
+
+## Early learnings
+
+These are the lessons I am comfortable sharing before final standings are public:
+
+1. **Metric design changes the modeling problem.** A hybrid survival metric is not the same as optimizing a generic classifier. Ranking, calibration, and censoring each pull the model in different directions.
+
+2. **Validation discipline matters more than model variety on tiny datasets.** With only a few hundred examples, careless cross-validation can make almost any feature look useful.
+
+3. **Negative results are part of the asset.** I spent a meaningful amount of time ruling out approaches that seemed plausible: broader ensembles, naive calibration, some external feature families, and several forms of model diversity. Documenting those failures made the final search more focused.
+
+4. **Probability calibration is an operational problem, not just a scoring trick.** In wildfire risk, a calibrated 24h probability is valuable because decisions have deadlines. A better score is useful only if it corresponds to better timing and confidence.
+
+5. **External data is not automatically signal.** Fire perimeters, weather, terrain, and incident metadata are all tempting additions. The hard part is separating useful context from features that simply memorize identity or add noise.
+
+6. **Small structured datasets reward humility.** The most important signal was not always in the fanciest model. Often it came from understanding what the data structure and evaluation metric were really asking for.
 
 ## Why this matters for Tenax AI
 
-Wildfire risk is fundamentally an early-warning problem. The difference between a 24h and 48h prediction shapes evacuation decisions, resource allocation, and insurance pricing. Methods robust enough to be useful at N≈221 with right-censored data are the same kinds of methods needed for real-world problems where labeled outcomes are rare and the cost of miscalibration is high.
+At Tenax AI, the practical problem is not just "predict wildfire risk." It is to turn incomplete, noisy, and time-sensitive signals into decisions that people can trust. That means the modeling work has to stay close to the operational question: what can someone do with this forecast, and how much confidence should they place in it?
 
-Competing here keeps our work grounded in measurable rigor — and the techniques and negative results we encounter feed directly back into how we build at Tenax AI.
+Competitions like this are useful because they compress that challenge into a measurable benchmark. They force discipline: no hand-waving, no vague accuracy claims, no untested assumptions. Either the model ranks and calibrates well under the metric, or it does not.
 
-## Repository status
+The work here feeds back into how I think about wildfire risk products: survival modeling, uncertainty, calibration, small-data validation, and the gap between a technically good model and a decision-ready one.
 
-This is a placeholder. The full methodology repo will go live after [WiDS](https://www.widsworldwide.org/) official final standings are public, with:
+## What is not included yet
 
-- A reproducible lightweight baseline notebook
-- Documentation on metric decomposition, data structure observations, and external data exploration
-- An honest negative-results catalog
-- Lessons specific to ML on tiny survival datasets
+This repository is currently a public placeholder and progress note. It does **not** include:
+
+- Final submission files
+- Test-row predictions
+- Row-level analysis
+- Private leaderboard strategy
+- Full submission history
+- Competition-sensitive post-processing details
+
+I will add a reproducible baseline and a more detailed methodology writeup after the official final standings are public.
+
+## Planned follow-up
+
+After results are final, I plan to add:
+
+- A lightweight baseline notebook
+- Notes on the competition metric and survival framing
+- A sanitized negative-results catalog
+- A short writeup on what I learned about tiny survival datasets
+- Selected code that is useful for learning without exposing final competition-specific tactics
 
 ## Contact
 
-Building [Tenax AI](https://tenaxai.com).
+I'm building [Tenax AI](https://tenaxai.com). If you work on wildfire risk, geospatial ML, insurance exposure, emergency response, or climate risk infrastructure, I would be glad to compare notes.
 
 ---
 
